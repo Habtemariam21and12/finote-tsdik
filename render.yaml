@@ -1,0 +1,39 @@
+# Render Blueprint — ፍኖተ ፅድቅ (Finote Tsdik)
+# Frontend: Static Site serving this folder as-is (/, /members/, /leaders/).
+# Backend:  Node Web Service in ./server (Firebase Admin SDK, ID-token checks).
+services:
+  - type: web
+    name: finote-tsdik-api
+    env: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: FIREBASE_SERVICE_ACCOUNT_B64
+        sync: false          # paste in the Render dashboard (secret)
+      - key: ALLOWED_ORIGINS
+        sync: false          # paste your frontend URL after first deploy
+      - key: NODE_ENV
+        value: production
+
+  - type: web
+    name: finote-tsdik-site
+    env: static
+    buildCommand: ""          # no build step — plain HTML/JS
+    staticPublishPath: .
+    routes:
+      - type: redirect
+        source: /admin
+        destination: /leaders/
+      - type: redirect
+        source: /admin/*
+        destination: /leaders/index.html
+      - type: rewrite
+        source: /sw.js
+        destination: /sw.js
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

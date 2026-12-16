@@ -1,0 +1,19 @@
+# ፍኖተ ፅድቅ — Netlify configuration
+# Static site: no build step needed. Deploy = drag & drop of this folder.
+
+[build]
+  publish = "."
+
+# /admin/ is intentionally the same application as /leaders/.
+[[redirects]]
+  from = "/admin"
+  to = "/leaders/"
+  status = 301
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/leaders/:splat"
+  status = 301
+
+# Long-cache the Firebase compat SDK only if you self-host it later.
+# Pages load the SDK from www.gstatic.com, so nothing else needs caching rules.

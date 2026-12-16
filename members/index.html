@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="am"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1976c8"><title>ፍኖተ ፅድቅ — የአባላት መግቢያ</title>
+<style>:root{--bg:#f2f8fe;--card:#fff;--tx:#0f2a44;--mu:#4a6580;--ac:#1976c8;--bd:#d3e5f6;--ok:#2e8b57;--no:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1626;--card:#112238;--tx:#eaf4ff;--mu:#9db6cf;--bd:#25435f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Ethiopic",system-ui,sans-serif;line-height:1.55}
+header{background:linear-gradient(135deg,#5ab9f2,#2b8fdc 50%,#1565b0);color:#fff;padding:18px 16px;text-align:center}header h1{margin:4px 0;font-size:1.25rem}
+main{max-width:460px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--ac);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:1.05rem;color:var(--ac)}label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mu);margin-bottom:10px}
+input{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx)}
+.btn{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;font-weight:700;width:100%}
+.btn.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.msg{padding:10px;border-radius:9px;margin:10px 0;font-size:.9rem;display:none}.msg.e{background:#fdecea;color:#92382e;display:block}.msg.o{background:#e6f5ec;color:#1d6b3f;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.note{font-size:.82rem;color:var(--mu)}
+footer{text-align:center;color:var(--mu);font-size:.8rem;padding:10px 16px 26px}footer a{color:var(--ac)}
+</style></head><body>
+<header><div>✝ በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን ✝</div><h1>👤 የአባላት መግቢያ</h1><div style="font-size:.82rem;opacity:.9">ፍኖተ ፅድቅ ሰንበት ትምህርት ቤት</div></header>
+<main>
+<section id="s-auth" hidden>
+ <div class="card" id="loginCard">
+  <h2>🔑 ግባ</h2>
+  <form id="lf" autocomplete="on">
+   <label>ኢሜይል *<input id="li_em" type="email" required autocomplete="email"></label>
+   <label>የይለፍ ቃል *<input id="li_pw" type="password" required minlength="6" autocomplete="current-password"></label>
+   <div id="lmsg" class="msg"></div>
+   <button class="btn" id="li_btn" type="submit">ግባ</button>
+   <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn g" type="button" id="toSignup">📝 አዲስ መለያ ክፈት</button><button class="btn g" type="button" id="forgot">🔑 የይለፍ ቃል ረስቻለሁ</button></div>
+  </form>
+ </div>
+ <div class="card" id="signupCard" hidden>
+  <h2>📝 አዲስ መለያ ጀምር</h2>
+  <p class="note">መለያ ሲከፍቱ መጀመሪያ በአስተዳዳሪ ይጸድቃል። ማጽደቁ እስኪመጣ ድረስ የተለጠፉ ትምህርቶችን አይተውም። ይህ ከ«አባል ለመሆን ይመዝገቡ» ቅጽ የተለየ ነው፤ ሁለቱም አስፈላጊ ከሆኑ ሁለቱንም ይሙሉ።</p>
+  <form id="sf" autocomplete="on">
+   <label>ሙሉ ስም *<input id="su_nm" required maxlength="80" autocomplete="name"></label>
+   <label>ኢሜይል *<input id="su_em" type="email" required autocomplete="email"></label>
+   <label>የይለፍ ቃል * (ቢያንስ 6 ፊደል)<input id="su_pw" type="password" required minlength="6" autocomplete="new-password"></label>
+   <label>የይለፍ ቃል ድገም *<input id="su_pw2" type="password" required minlength="6" autocomplete="new-password"></label>
+   <label style="flex-direction:row;align-items:flex-start;gap:8px;color:var(--tx)"><input type="checkbox" id="su_cs" style="width:auto;margin-top:4px"><span>መረጃዬ ለፍኖተ ፅድቅ ሰንበት ትምህርት ቤት ብቻ እንዲጠቀም እስማማለሁ።</span></label>
+   <div id="smsg" class="msg"></div>
+   <button class="btn" id="su_btn" type="submit">መለያ ክፈት</button>
+   <div class="row" style="margin-top:10px"><button class="btn g" type="button" id="toLogin">🔑 ገባሁ — ግባ</button></div>
+  </form>
+ </div>
+</section>
+<section id="s-in" hidden>
+ <div class="card"><h2>✓ በመለያዎ ገብተዋል</h2><p id="who"></p><p id="state"></p>
+  <div class="row"><a class="btn" href="../">🏠 ዋና ገጽ</a><a class="btn g" href="../#les">📖 ትምህርት</a><button class="btn g" type="button" id="outBtn">⎋ ውጣ</button></div></div>
+</section>
+</main>
+<footer>✝ እግዚአብሔር ይስጥልን 🙏 · <a href="../">🏠 ዋና ገጽ</a></footer>
+<script src="../firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const $=i=>document.getElementById(i);const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msg=(t,ok,id)=>{$(id||'lmsg').className='msg '+(t?(ok?'o':'e'):'');$(id||'lmsg').textContent=t||''};
+const CFG=window.FBCFG||{};let auth=null,db=null;
+function start(){if(!window.firebase||!CFG.apiKey){msg('አገልግሎቱ ገና አልተዘጋጀም። አስተዳዳሪውን ያነጋግሩ።',0);$('s-auth').hidden=false;$('signupCard').hidden=true;return}
+ try{if(!firebase.apps.length)firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();
+ auth.onAuthStateChanged(u=>{if(u){checkState(u)}else{$('s-in').hidden=true;$('s-auth').hidden=false;showLogin()}})}catch(e){msg('Firebase ማስነሳት አልተቻለም፦ '+e.message,0)}}
+function showLogin(){$('loginCard').hidden=false;$('signupCard').hidden=true}
+function showSignup(){$('loginCard').hidden=true;$('signupCard').hidden=false}
+$('toSignup').onclick=()=>{msg('');showSignup()};$('toLogin').onclick=()=>{msg('','', 'smsg');showLogin()};
+$('forgot').onclick=async()=>{const em=$('li_em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return msg('በመግቢያዎ ውስጥ ኢሜይልዎን ይሙሉ፤ የመቀየሪያ መልእክት ወደዚያ ይላካል።',0);
+ try{await auth.sendPasswordResetEmail(em);msg('✓ የይለፍ ቃል መቀየሪያ ኢሜይል ተልኳል። መልእክቱን ይክፈቱ።',1)}catch(e){msg(pretty(e),0)}};
+const pretty=e=>({ 'auth/invalid-email':'ኢሜይሉ ትክክል አይደለም።','auth/email-already-in-use':'ይህ ኢሜይል ቀድሞ መለያ አለው። በ«ግባ» ይግቡ።','auth/weak-password':'የይለፍ ቃሉ ደካማ ነው (ቢያንስ 6 ፊደል)።','auth/user-not-found':'ይህ ኢሜይል አልተመዘገበም።','auth/wrong-password':'ኢሜይል ወይም የይለፍ ቃል ትክክል አይደለም።','auth/too-many-requests':'ብዙ ጊዜ ሞክረዋል፤ ጥቂት ደቂቃ ይጠብቁ።','permission-denied':'ፈቃድ ተከልክሏል፤ Firestore Rules እንዲሁም መለያዎ መጸደቁን ያረጋግጡ።'}[e&&e.code]||(e&&(e.message||e.code)||'ስህተት ተከሰተ'));
+$('lf').onsubmit=async e=>{e.preventDefault();msg('');const em=$('li_em').value.trim(),pw=$('li_pw').value;
+ try{await auth.signInWithEmailAndPassword(em,pw)}catch(e2){msg(pretty(e2),0)}};
+$('sf').onsubmit=async e=>{e.preventDefault();msg('','0','smsg');
+ const nm=$('su_nm').value.trim(),em=$('su_em').value.trim(),pw=$('su_pw').value,pw2=$('su_pw2').value;
+ if(nm.length<2)return msg('ሙሉ ስምዎን ያስገቡ።',0,'smsg');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return msg('ትክክለኛ ኢሜይል ያስገቡ።',0,'smsg');
+ if(pw.length<6)return msg('የይለፍ ቃል ቢያንስ 6 ፊደል መሆን አለበት።',0,'smsg');
+ if(pw!==pw2)return msg('የይለፍ ቃሎቹ አይመሳሰሉም።',0,'smsg');
+ if(!$('su_cs').checked)return msg('የመስማማቱን ሳጥን ምልክት ያድርጉ።',0,'smsg');
+ $('su_btn').disabled=true;
+ try{const c=await auth.createUserWithEmailAndPassword(em,pw);
+  await db.collection('users').doc(c.user.uid).set({name:nm,email:em,role:'member',status:'pending',active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await c.user.sendEmailVerification().catch(()=>{});
+  msg('✓ መለያዎ ተከፍቷል። አስተዳዳሪ እስኪጸድቅ ይጠብቁ፤ ኢሜይል ማረጋገጫም ተልኳል።',1,'smsg');
+  $('sf').reset()}catch(e2){msg(pretty(e2),0,'smsg')}
+ $('su_btn').disabled=false};
+async function checkState(u){$('s-in').hidden=false;$('s-auth').hidden=true;
+ $('who').textContent='👤 '+esc(u.email);
+ try{const d=await db.collection('users').doc(u.uid).get();const x=d.exists?d.data():{};
+  if(x.active===false){$('state').innerHTML='<span style="color:var(--no)">መለያዎ ታግዷል። አስተዳዳሪዎን ያነጋግሩ።</span>';}
+  else if(x.status==='pending'||x.status==null){$('state').innerHTML='⏳ መለያዎ በአስተዳዳሪ ጸድቋል ይባላል። እስኪያረጋገጥ ይጠብቁ። በዚህ ጊዜ የተለጠፉ ትምህርቶችን ማየት አይቻልም።'}
+  else{$('state').innerHTML='✓ እንኳን ደህና መጡ'+(x.name?'፣ '+esc(x.name):'')+'። የተለጠፉ ትምህርቶችን ከታች ይመልከቱ።'}
+ }catch(e){$('state').textContent='የመለያ ሁኔታ ማየት አልተቻለም። እንደገና ይሞክሩ።'}
+ try{const B=window.API_BASE||'';if(B){const t=await u.getIdToken();const r=await fetch(B+'/api/me',{headers:{Authorization:'Bearer '+t}});if(r&&r.ok)$('state').innerHTML+='<br><small>✓ በሰርቨሩ ተረጋግጧል</small>'}}catch(e2){}}
+$('outBtn').onclick=()=>{if(auth)auth.signOut()};
+start();
+</script></body></html>

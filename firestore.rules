@@ -1,0 +1,207 @@
+rules_version = '2';
+// ፍኖተ ፅድቅ ሰንበት ትምህርት ቤት — Firestore Security Rules
+// Last updated: Phase 3
+//
+// ROLES stored in users/{uid}.role:
+//   "admin"     — chairperson, vice-chair, one more (full access)
+//   "dept_head" — department heads: manage lessons/prayers/rota/announcements,
+//                 view members; cannot manage users, audit, registrations, backup
+//   "leader"    — read-only staff: view members/attendance/reports, record
+//                 attendance, send messages; cannot edit anything
+//   "member"    — website account created by signup; starts as status:'pending',
+//                 gets full member access only after an admin approves it
+//
+// users/{uid}.department — optional string, e.g. "ሰው ሀይል ክፍል" (dept_head only)
+//
+// Not-logged-in users (the public members page) can:
+//   - create registrations and feedback
+//   - read published lessons, announcements, events, faq, and public/info
+//   - look up their own reply by reference number
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helper functions ───────────────────────────────────────────────────
+
+    // Is this request from a signed-in user at all?
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Read the caller's role document (cached per request by Firestore).
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Is the caller an admin?
+    function isAdmin() {
+      return isSignedIn() && myRole() == 'admin';
+    }
+
+    // Is the caller an admin OR a leader OR a dept_head?
+    function isStaff() {
+      return isSignedIn() && myRole() in ['admin', 'leader', 'dept_head'];
+    }
+
+    // Is the caller a dept_head specifically?
+    function isDeptHead() {
+      return isSignedIn() && myRole() == 'dept_head';
+    }
+
+    // Is the caller's account marked active?
+    function isActive() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
+    // Combined: signed in, correct role, and active
+    function isActiveAdmin() {
+      return isAdmin() && isActive();
+    }
+
+    function isActiveStaff() {
+      return isStaff() && isActive();
+    }
+
+    function isActiveDeptHead() {
+      return isDeptHead() && isActive();
+    }
+
+    // ─── Public read-only collections ───────────────────────────────────────
+
+    // Announcements: anyone can read; admin or dept_head can write
+    match /announcements/{id} {
+      allow read: if true;
+      allow write: if isActiveAdmin() || isActiveDeptHead();
+    }
+
+    // Events: anyone can read; only admin can write
+    match /events/{id} {
+      allow read: if true;
+      allow write: if isActiveAdmin();
+    }
+
+    // FAQ: anyone can read; only admin can write
+    match /faq/{id} {
+      allow read: if true;
+      allow write: if isActiveAdmin();
+    }
+
+    // Public info doc (church name, address, contact, regOpen flag):
+    // anyone can read; only admin can write
+    match /public/{id} {
+      allow read: if true;
+      allow write: if isActiveAdmin();
+    }
+
+    // ─── Lessons ────────────────────────────────────────────────────────────
+
+    // Lessons — dept_head and admin can write; leader can read all; public sees published only
+    match /lessons/{id} {
+      allow read: if resource.data.published == true
+                     || isActiveStaff();
+      allow create, update: if isActiveAdmin() || isActiveDeptHead();
+      allow delete: if isActiveAdmin();
+    }
+
+    // ─── Registration & feedback (public submissions) ────────────────────────
+
+    // Anyone can create a registration (the public form).
+    // Only admin can read, update (accept/reject), or delete.
+    match /registrations/{id} {
+      allow create: if true;
+      allow read, update, delete: if isActiveAdmin();
+    }
+
+    // Anyone can create a feedback entry.
+    // Only admin can read, update (reply), or delete.
+    match /feedback/{id} {
+      allow create: if true;
+      allow read, update, delete: if isActiveAdmin();
+    }
+
+    // Replies (registration & feedback replies visible to submitter by ref code).
+    // The document ID is "reg_XXXXXX" or "fb_XXXXXX" (the reference number).
+    // Anyone can read a reply if they know the exact document ID (the ref code).
+    // Only admin can write replies.
+    match /replies/{id} {
+      allow read: if true;
+      allow write: if isActiveAdmin();
+    }
+
+    // ─── Members & leaders (private data) ───────────────────────────────────
+
+    // Members list: staff can read; only admin can write
+    match /members/{id} {
+      allow read: if isActiveStaff();
+      allow write: if isActiveAdmin();
+    }
+
+    // Leaders/department-heads list: staff can read; only admin can write
+    match /leaders/{id} {
+      allow read: if isActiveStaff();
+      allow write: if isActiveAdmin();
+    }
+
+    // ─── Attendance ─────────────────────────────────────────────────────────
+
+    // All staff can read and write attendance records
+    match /att/{id} {
+      allow read, write: if isActiveStaff();
+    }
+
+    // ─── Prayers ────────────────────────────────────────────────────────────
+
+    // Prayers — all staff (including dept_head) can read/write
+    match /prayers/{id} {
+      allow read, write: if isActiveStaff();
+    }
+
+    // Rota — all staff (including dept_head) can read/write
+    match /rota/{id} {
+      allow read, write: if isActiveStaff();
+    }
+
+    // Meta (rota message, etc.) — dept_head may edit the rota message
+    match /meta/rota {
+      allow read: if isActiveStaff();
+      allow write: if isActiveAdmin() || isActiveDeptHead();
+    }
+    match /meta/{id} {
+      allow read: if isActiveStaff();
+      allow write: if isActiveAdmin();
+    }
+
+    // ─── Users (login accounts) ──────────────────────────────────────────────
+
+    // Users — signup creates a pending member profile; only admins change roles/status.
+    // A user may read only their own document. Signup cannot set staff roles
+    // or approve itself: role is forced to 'member' and status to 'pending'.
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth.uid == uid
+                   && request.resource.data.role == 'member'
+                   && request.resource.data.status == 'pending'
+                   && request.resource.data.active == true
+                   && request.resource.data.email == request.auth.token.email
+                   && request.resource.data.name is string
+                   && request.resource.data.name.size() > 1
+                   && request.resource.data.name.size() < 100;
+      allow update, delete: if isActiveAdmin();
+    }
+
+    // ─── Audit log ───────────────────────────────────────────────────────────
+
+    // Audit log — admin reads; staff (including dept_head) can create; nobody updates/deletes
+    match /audit/{id} {
+      allow read: if isActiveAdmin();
+      allow create: if isActiveStaff();
+      allow update, delete: if false;
+    }
+
+    // ─── Catch-all: deny everything not explicitly allowed ───────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+  }
+}

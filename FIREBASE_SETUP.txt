@@ -1,0 +1,61 @@
+ፍኖተ ፅድቅ — ሙሉ አዘገጃጀት (Firebase + Netlify)
+============================================================
+የገጾች አወቃቀር
+  /               → index.html            የአባላት ገጽ፦ ምዝገባ፣ ግብረ መልስ፣ የተለጠፉ ትምህርቶች፣ ማስታወቂያ፣ ዝግጅት፣ አድራሻ፣ ተደጋጋሚ ጥያቄዎች
+  /members/       → members/index.html    የአባላት መለያ መክፈቻ / መግቢያ / የይለፍ ቃል መቀየሪያ
+  /leaders/       → leaders/index.html    የተጠሪዎችና ሓላፊዎች ገጽ፦ admin፣ dept_head፣ leader ሁሉም እዚህ ይገባሉ
+  /admin/         → ለ /leaders/ በራሱ ይመራል (netlify.toml)። ተመሳሳይ ገጽ ነው።
+  firebase-config.js → የFirebase ቁልፎች እዚህ ይለጠፋሉ
+  firestore.rules   → ደንቦቹ፤ ይዘቱን ወደ Console ይለጥፉ።
+
+ሚናዎች (users/{uid}.role)
+  admin      → ሁሉም ነገር፦ ተጠቃሚዎች፣ ማጽደቅ፣ ምዝገባዎች፣ ግብረ መልስ፣ ማስታወቂያ፣ Backup፣ ታሪክ
+  dept_head  → ትምህርት፣ ጸሎት፣ ተረኛ፣ ማስታወቂያ ማስተዳደር፤ አባላትን ማየት፤ ተጠቃሚዎችን/ታሪክን አይነኩም
+  leader     → ማየት እና መገኘት መመዝገብ ብቻ፤ ማስተካከል አይችልም
+  member     → የድረ-ገጽ መለያ፤ «pending» ሆኖ ይጀምራል፤ አስተዳዳሪ ሲጸድቅ ትምህርት ያያል
+ማሳሰቢያ፦ በገጽ ማስተካከያ ብቻ ሳይሆን በ firestore.rules በኩል ይጠበቃል።
+
+ደረጃ 1 — ፕሮጀክት
+  console.firebase.google.com → Create a project → ስም (finotetsidiq) → Analytics አጥፋ → Create።
+ደረጃ 2 — መግቢያ
+  Build → Authentication → Get started → Email/Password → Enable → Save።
+ደረጃ 3 — Firestore
+  Build → Firestore Database → Create database → Production mode → ቦታ eur3 → Enable።
+ደረጃ 4 — ደንቦች (አስፈላጊ!)
+  Firestore → Rules ትር → ያለውን ሰርዘው የዚህ ፓኬጅ firestore.rules ይዘት ይለጥፉ → Publish።
+ደረጃ 5 — የመጀመሪያው አስተዳዳሪ
+  a) Authentication → Users → Add user → ኢሜይልና ጊዜያዊ የይለፍ ቃል → ተፈጥሮ የ User UID ይቅዱ።
+  b) Firestore → Start collection → users → Document ID = ያ UID።
+     Fields: role(string)=admin ; name ; email ; active(boolean)=true → Save።
+  c) ሌሎችን (ምክትል፣ ሦስተኛ፣ ክፍል ሓላፊዎች፣ ተጠሪዎች) ከገጹ ውስጥ ⚙ ቅንብር → 👤 ተጠቃሚዎች ይጨምሩ።
+ደረጃ 6 — የድር ውቅር
+  Project settings → Your apps → </> → ስም → Register app → firebaseConfig እሴቶችን
+  በ firebase-config.js ውስጥ በቦታቸው ይለጥፉ (PASTE_YOUR_..._HERE የሚሉትን ተካው)።
+ደረጃ 7 — Netlify ማጫን
+  app.netlify.com → Add new site → Deploy manually → አቃፊውን በሙሉ መግባቢያ ላይ ጎትተው ይለቅፉ።
+  የጣቢያውን አድራሻ ይቅዱ።
+ደረጃ 8 — የመግቢያ ገጽታ ማንበብ ፈቃድ (አስፈላጊ!)
+  Firebase Console → Authentication → Settings (⚙) → Authorized domains → Add domain
+  → የNetlify አድራሻዎን ይለጥፉ (ለምሳሌ https://finote-tsdik.netlify.app)።
+  ይህ ሳይሆን መግቢያ «auth/unauthorized-domain» ብሎ ይከለከላል።
+
+የአባላት መለያ (አዲስ!)
+  • አባል /members/ ላይ «አዲስ መለያ ጀምር» ይሞላል፤ መለያው users/{uid} ውስጥ
+    role=member፣ status=pending ተብሎ ይመዘገባል። በገባ ጊዜ የይለፍ ቃል መቀየሪያ ኢሜይል ይላካል።
+  • መለያ ከአባልነት ምዝገባ «ተመዝገብ» ቅጽ ጋር አይስበርም፤ ሁለቱ ተለያዩ ናቸው፤
+    ሰው ሁለቱንም መሙላት ይችላል።
+  • አስተዳዳሪ በ /leaders/ ⚙ → 👤 ተጠቃሚዎች ውስጥ የ «⏳ ጠበቃ» አባሉን «✓ አጸድቅ» ይንኩ፤
+    status=approved ይሆናል፤ ከዚያ ትምህርቱን ያያል። ማገድ «አግድ»፣ መሰረዝ «🗑» ነው።
+
+ትምህርት — አንድ የጋራ ምንጭ
+  • ትምህርቶች ሁሉም በ Firestore lessons ስብስብ ውስጥ ብቻ ይቀመጣሉ።
+  • በተጠሪዎች ገጽ ላይ ምንም አርትዖት ቢደረግ ወዲያውኑ ወደ Firestore ይተላለፋል።
+  • የመጀመሪያው የ admin መግቢያ ጊዜ የተካተቱ የመጀመሪያ ትምህርቶች አንድ ጊዜ ወደ Firestore ይተላለፋሉ።
+  • አባላት ገጽ «🌐 ለአባላት ክፍት» (published) የሆኑትን ብቻ ያነባል፤ ምድቦችም ከነሱ ይሠራሉ።
+  • ፎቶ/ድምፅ/ቪዲዮ በ Firestore አይቀመጥ፤ ጽሑፍ + አገናኝ (YouTube/Drive) ብቻ።
+
+ችግር መፍትሔ
+  • «ለጊዜው አልተገናኘም» → firebase-config.js እሴቶች ገና አልተለጠፉም።
+  • መግቢያ auth/unauthorized-domain → ደረጃ 8 ያሟሉ።
+  • «ፈቃድ የለውም» → ለመለያው users/{uid} ሰነድ የለም ወይም active=false ነው።
+  • permission-denied → ደንቦቹ አልተለጠፉም ወይም መለያው active=false ነው።

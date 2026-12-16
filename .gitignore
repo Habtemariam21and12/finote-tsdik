@@ -1,0 +1,22 @@
+# Secrets — never commit these
+.env
+.env.*
+*.pem
+*.key
+serviceAccount*.json
+firebase-adminsdk*.json
+
+# Never commit the real Firebase web config with pasted keys
+firebase-config-real.js
+
+# Node (backend)
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
